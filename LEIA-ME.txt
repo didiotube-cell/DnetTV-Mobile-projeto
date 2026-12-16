@@ -1,0 +1,12 @@
+DNET TV MOBILE (visual Netflix para celular)
+
+COMO GERAR O APK (sem instalar nada):
+1) Crie um repositorio PRIVADO no GitHub e envie TODO o conteudo desta pasta
+   (app, .github, build.gradle, settings.gradle, gradle.properties).
+2) Aba Actions > Build APK > Run workflow.
+3) Quando ficar verde, baixe o artefato "DnetTV-mobile-apk" (app-debug.apk) e instale no celular
+   (permita "instalar apps de fontes desconhecidas").
+
+COMO USAR:
+- Na 1a abertura aparece o ID DNET-XXXXXXXX: libere no clientes.json do Gist e toque em "Verificar novamente".
+- No perfil, use o servidor ORIGINAL (ex.: http://racteam.net), usuario e senha. NAO precisa de proxy.
