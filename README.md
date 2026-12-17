@@ -8,6 +8,12 @@ o usuário abre, adiciona a própria lista e assiste. O app **não traz canais n
 - **M3U/M3U8**: por link ou arquivo do aparelho.
 - Várias listas salvas; trocar, renomear, remover e atualizar em Configurações.
 
+## Versão 6.9 (celular: player mais rápido)
+- **Canais**: a tela cheia usa o **mesmo player** da prévia (mesmo vídeo e mesma conexão, nada recarrega); ao minimizar, o mesmo player volta para a prévia ainda tocando.
+- **Abertura mais rápida**: o hls.js agora vai dentro do app (antes vinha de um site externo), com ajustes de início rápido e pré-conexão com o servidor.
+- **Filmes e séries**: carregamento antecipado do vídeo e tela de "carregando" com a logo enquanto o vídeo não começa.
+- Removido o botão **Transmitir** (Google Cast) e as bibliotecas dele; a logo da Dnet TV ocupa o lugar no topo do player.
+
 ## Versão 5.0 (nova aba Canais)
 - **Nova interface da TV Ao Vivo**: painel de categorias com ícones à esquerda (com "Favoritos" no fim), **Grade de canais** no centro (número, logo, programa no ar, barra de progresso, % e horário) e, à direita, **Preview em tempo real** com o painel **Detalhes**.
 - Detalhes: nome e número do canal, programa no ar, selos de qualidade (do nome do canal e do vídeo real: resolução e FPS), cartão **A Seguir** e botões **Assistir em tela cheia**, **Favorito** (estrela) e **Guia de Programação**.
