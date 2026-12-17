@@ -321,7 +321,7 @@ object Cloud {
             .put("data", JSONObject().put("stringValue", state.toString()))
             .put("updatedAt", JSONObject().put("integerValue", now.toString()))
             .put("email", JSONObject().put("stringValue", email(c)))).toString()
-        val r = http("PATCH", docUrl(uid), body, tok)
+        val r = http("PATCH", docUrl(uid) + "?updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=email", body, tok)   // só estes campos: o celular guarda os dele em "mobile"
         if (r.code in 200..299) {
             prefs(c).edit().putBoolean("dirty", false).putLong("last_remote", now).putLong("last_sync_at", now).apply()
             return null

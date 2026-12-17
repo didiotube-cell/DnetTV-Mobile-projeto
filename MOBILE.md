@@ -12,3 +12,14 @@ Arquivos AJUSTADOS
 - app/proguard-rules.pro            (mantém os métodos da ponte JavaScript)
 
 NÃO alterados: MainActivity, PlayerActivity, DetailActivity, ChannelsActivity e todo o restante da TV.
+
+
+## v6.8 – conta na nuvem no celular
+- O celular agora tem **Entrar / Criar conta** (e-mail e senha, a mesma conta Firebase da TV).
+  Onde: tela "Quem está assistindo?" (botão ☁ Entrar/Conta), tela inicial sem perfis ("Entrar com minha conta") e menu do perfil (avatar no topo → "Conta na nuvem").
+- Sincroniza perfis, Minha lista, Continuar assistindo e avaliações entre celulares (envia ~15 s depois de uma mudança, ao sair do app e ao voltar para ele).
+- "Importar perfis da TV": traz os perfis Xtream/M3U que a TV salvou na mesma conta (só leitura, não altera nada da TV). Em conta nova sem perfis no celular isso é feito sozinho.
+- Os dados do celular ficam no campo `mobile` do documento `users/{uid}` (a TV continua usando `data`).
+  Por isso o envio da TV (Cloud.kt) passou a usar `updateMask`: ele só mexe em data/updatedAt/email e nunca apaga o campo `mobile`.
+- Arquivos alterados: assets/mobile/index.html, MobileActivity.kt (passa a chave/ID do Firebase e avisa o HTML ao pausar/voltar), Cloud.kt (updateMask), app/build.gradle.kts (6.8 / 61).
+- As chaves continuam sendo as de Cloud.kt (FIREBASE_API_KEY / FIREBASE_PROJECT_ID). Regras do Firestore: as mesmas da TV (users/{uid}, só o dono lê e grava).

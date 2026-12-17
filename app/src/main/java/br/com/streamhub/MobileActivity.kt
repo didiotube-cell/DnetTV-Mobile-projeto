@@ -152,7 +152,9 @@ class MobileActivity : Activity() {
     private inner class Bridge {
         /** Endereço do clientes.json e contato: uma única fonte (Net.kt / License.kt). */
         @JavascriptInterface
-        fun cfg(): String = JSONObject().put("gist", GIST_CLIENTES_URL).put("contato", LIC_CONTATO).toString()
+        fun cfg(): String = JSONObject().put("gist", GIST_CLIENTES_URL).put("contato", LIC_CONTATO)
+            .put("fbKey", if (Cloud.configured) Cloud.FIREBASE_API_KEY else "")
+            .put("fbProj", if (Cloud.configured) Cloud.FIREBASE_PROJECT_ID else "").toString()
 
         /** Player: liga/desliga paisagem + tela cheia imersiva + tela sempre ligada. */
         @Suppress("DEPRECATION")
@@ -309,11 +311,13 @@ class MobileActivity : Activity() {
     }
 
     override fun onPause() {
+        js("window.dnFlush&&dnFlush()")   // manda o que está pendente para a conta antes de pausar
         super.onPause(); web.onPause()
         try { castCtx?.sessionManager?.removeSessionManagerListener(castListener, CastSession::class.java) } catch (_: Throwable) {}
     }
     override fun onResume() {
         super.onResume(); web.onResume()
+        js("window.dnResume&&dnResume()")
         try { cc()?.sessionManager?.addSessionManagerListener(castListener, CastSession::class.java) } catch (_: Throwable) {}
     }
     override fun onDestroy() { web.destroy(); super.onDestroy() }
