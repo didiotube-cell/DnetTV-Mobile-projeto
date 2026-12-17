@@ -28,3 +28,7 @@ NÃO alterados: MainActivity, PlayerActivity, DetailActivity, ChannelsActivity e
 ## Animação de carregamento + nova aba Canais
 - Abertura do app e telas "Verificando licença" / "Carregando lista" agora mostram a logo Dnet TV animada (brilho pulsando, reflexo passando e barra de carregamento). Só mexe em assets/mobile/index.html.
 - Aba Canais refeita no modelo novo: player ao vivo no topo (AO VIVO, nome do canal, estrela de favorito, mudo e tela cheia), categorias com ícones à esquerda (Favoritos primeiro) e grade de canais em 2 colunas com programa atual, barra de progresso, % e "Próximo". Toque num canal para trocar no preview; toque de novo (ou no botão de tela cheia) para abrir em tela cheia.
+
+## Correções: excluir perfil e sincronizar "Continuar assistindo"
+- Excluir perfil não funcionava porque o confirm() do navegador não abre no WebView do app; agora usa um diálogo próprio (e os avisos de formulário viram toast). O perfil da ativação ("Principal") não pode ser excluído, só editado.
+- O perfil da ativação (id lic) não entrava na sincronização, então o histórico, a Minha lista e as avaliações dele nunca iam para a conta. Agora vão, identificados pelo usuário/servidor da lista, e aparecem em qualquer aparelho com a mesma lista.
