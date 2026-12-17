@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de ativações – Dnet TV</title>
+<style>
+  :root { color-scheme: dark; --bg:#0e0e12; --card:#17171d; --line:#2a2a33; --txt:#f2f2f5; --dim:#9a9aa8; --acc:#e31b23; --ok:#22c55e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:22px 28px 6px; }
+  h1 { margin:0; font-size:24px; } h1 span { color:var(--acc); }
+  header p { margin:6px 0 0; color:var(--dim); }
+  main { display:grid; grid-template-columns: minmax(300px,420px) 1fr; gap:20px; padding:18px 28px 40px; align-items:start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  h2 { margin:0 0 12px; font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  label { display:block; margin:12px 0 4px; color:var(--dim); font-size:13px; }
+  input[type=text], input[type=date], input[type=password], textarea {
+    width:100%; padding:10px 12px; border-radius:9px; border:1px solid var(--line); background:#101015; color:var(--txt); font:inherit; }
+  input:focus, textarea:focus { outline:2px solid var(--acc); border-color:transparent; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1 1 auto; }
+  .chips button { flex:0 0 auto; }
+  button { cursor:pointer; border:1px solid var(--line); background:#22222b; color:var(--txt); padding:9px 14px; border-radius:9px; font:inherit; font-weight:600; }
+  button:hover { border-color:#44444f; } button:focus-visible { outline:2px solid var(--acc); }
+  button.primary { background:var(--acc); border-color:var(--acc); }
+  button.small { padding:5px 10px; font-size:13px; }
+  .check { display:flex; align-items:center; gap:8px; margin-top:14px; color:var(--txt); }
+  .check input { width:18px; height:18px; accent-color: var(--acc); }
+  .hint { color:var(--dim); font-size:12.5px; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; margin-top:4px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; font-size:14px; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.id { font-family:ui-monospace,Consolas,monospace; font-weight:700; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:700; }
+  .tag.ok { background:#22c55e22; color:var(--ok); } .tag.off { background:#e31b2326; color:#ff6b70; } .tag.exp { background:#f59e0b26; color:#fbbf24; }
+  textarea.out { min-height:300px; font:13px/1.5 ui-monospace,Consolas,monospace; white-space:pre; }
+  .msg { min-height:20px; margin-top:8px; font-size:13px; color:var(--ok); } .msg.err { color:#ff6b70; }
+  .empty { color:var(--dim); padding:14px 0; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Dnet TV</span> · Gerador de ativações</h1>
+  <p>Monte as entradas por ID do aparelho (validade, servidor/URL) e cole o JSON no seu Gist <b>clientes.json</b>.</p>
+</header>
+
+<main>
+  <section>
+    <h2 id="formTitle">Nova entrada</h2>
+
+    <label for="fId">ID do aparelho (aparece na tela do app)</label>
+    <input type="text" id="fId" placeholder="DNET-1A2B3C4D" autocomplete="off" spellcheck="false">
+
+    <label for="fCli">Nome do cliente</label>
+    <input type="text" id="fCli" placeholder="Nome do Cliente" autocomplete="off">
+
+    <label for="fVal">Validade (vale até o fim do dia)</label>
+    <input type="date" id="fVal">
+    <div class="row chips" style="margin-top:8px">
+      <button type="button" data-days="30" class="small">+30 dias</button>
+      <button type="button" data-days="90" class="small">+90 dias</button>
+      <button type="button" data-days="180" class="small">+180 dias</button>
+      <button type="button" data-days="365" class="small">+1 ano</button>
+    </div>
+
+    <label class="check"><input type="checkbox" id="fAtivo" checked> Ativo</label>
+
+    <label for="fSrv">Servidor (Xtream) — opcional</label>
+    <input type="text" id="fSrv" placeholder="http://meu-servidor:porta" autocomplete="off" spellcheck="false">
+
+    <div class="row">
+      <div><label for="fUser">Usuário — opcional</label><input type="text" id="fUser" autocomplete="off" spellcheck="false"></div>
+      <div><label for="fPass">Senha — opcional</label><input type="text" id="fPass" autocomplete="off" spellcheck="false"></div>
+    </div>
+
+    <label for="fUrl">Link da lista M3U — opcional</label>
+    <input type="text" id="fUrl" placeholder="http://servidor/lista.m3u" autocomplete="off" spellcheck="false">
+    <p class="hint">Os campos de servidor/URL só pré-preenchem o perfil no app: o cliente continua livre para usar outro servidor ou link.</p>
+
+    <div class="actions">
+      <button type="button" class="primary" id="btnSave">Adicionar à lista</button>
+      <button type="button" id="btnClear">Limpar campos</button>
+    </div>
+    <div class="msg" id="formMsg"></div>
+  </section>
+
+  <div style="display:grid; gap:20px">
+    <section>
+      <h2>Entradas (<span id="count">0</span>)</h2>
+      <div id="tableBox"></div>
+    </section>
+
+    <section>
+      <h2>JSON para colar no Gist</h2>
+      <textarea class="out" id="out" readonly spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="button" class="primary" id="btnCopy">Copiar JSON completo</button>
+        <button type="button" id="btnDownload">Baixar clientes.json</button>
+      </div>
+      <div class="msg" id="outMsg"></div>
+
+      <h2 style="margin-top:22px">Importar JSON existente</h2>
+      <textarea id="imp" rows="5" placeholder="Cole aqui o conteúdo atual do seu clientes.json para continuar de onde parou…" spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="button" id="btnImport">Importar / mesclar</button>
+        <button type="button" id="btnWipe">Apagar tudo</button>
+      </div>
+      <div class="msg" id="impMsg"></div>
+      <p class="hint">As entradas ficam salvas só neste navegador (localStorage). Para publicar, abra o Gist → Edit → substitua o conteúdo de <b>clientes.json</b> pelo JSON acima → Update.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "dnet_gerador_v1";
+  var data = {};              // { "DNET-XXXX": {ativo, validade, cliente, servidor, usuario, senha, url} }
+  var editing = null;
+
+  function $(id) { return document.getElementById(id); }
+  function normId(s) { return String(s || "").replace(/\s+/g, "").toUpperCase(); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function say(el, text, err) { el.textContent = text || ""; el.className = "msg" + (err ? " err" : ""); }
+
+  function load() {
+    try { var raw = localStorage.getItem(KEY); if (raw) data = JSON.parse(raw) || {}; } catch (e) { data = {}; }
+  }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function sortedIds() { return Object.keys(data).sort(); }
+
+  function buildJson() {
+    var out = {};
+    sortedIds().forEach(function (id) {
+      var e = data[id];
+      out[id] = { ativo: !!e.ativo, validade: e.validade || "", cliente: e.cliente || "", servidor: e.servidor || "",
+                  usuario: e.usuario || "", senha: e.senha || "", url: e.url || "" };
+    });
+    return JSON.stringify(out, null, 2);
+  }
+
+  function status(e) {
+    if (!e.ativo) return ["Bloqueado", "off"];
+    if (!e.validade || e.validade < todayStr()) return ["Vencido", "exp"];
+    return ["Ativo", "ok"];
+  }
+
+  function fmtDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : (v || "—"); }
+
+  function cell(tr, text, cls) { var td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }
+
+  function render() {
+    var ids = sortedIds();
+    $("count").textContent = ids.length;
+    var box = $("tableBox");
+    box.textContent = "";
+    if (!ids.length) { var p = document.createElement("div"); p.className = "empty"; p.textContent = "Nenhuma entrada ainda. Preencha o formulário e clique em “Adicionar à lista”."; box.appendChild(p); }
+    else {
+      var t = document.createElement("table");
+      var th = document.createElement("tr");
+      ["ID", "Cliente", "Validade", "Situação", "Servidor / URL", ""].forEach(function (h) { var c = document.createElement("th"); c.textContent = h; th.appendChild(c); });
+      t.appendChild(th);
+      ids.forEach(function (id) {
+        var e = data[id], tr = document.createElement("tr");
+        cell(tr, id, "id"); cell(tr, e.cliente || "—"); cell(tr, fmtDate(e.validade));
+        var s = status(e), td = document.createElement("td"), sp = document.createElement("span");
+        sp.className = "tag " + s[1]; sp.textContent = s[0]; td.appendChild(sp); tr.appendChild(td);
+        cell(tr, e.servidor || e.url || "—");
+        var act = document.createElement("td"); act.style.whiteSpace = "nowrap";
+        [["Editar", function () { edit(id); }], ["Renovar +30d", function () { renew(id, 30); }], ["Excluir", function () { del(id); }]].forEach(function (b) {
+          var bt = document.createElement("button"); bt.type = "button"; bt.className = "small"; bt.textContent = b[0]; bt.style.marginRight = "6px"; bt.onclick = b[1]; act.appendChild(bt);
+        });
+        tr.appendChild(act); t.appendChild(tr);
+      });
+      box.appendChild(t);
+    }
+    $("out").value = buildJson();
+  }
+
+  function clearForm() {
+    editing = null;
+    $("formTitle").textContent = "Nova entrada";
+    $("btnSave").textContent = "Adicionar à lista";
+    ["fId", "fCli", "fSrv", "fUser", "fPass", "fUrl"].forEach(function (i) { $(i).value = ""; });
+    $("fAtivo").checked = true;
+    var d = new Date(); d.setDate(d.getDate() + 30); $("fVal").value = ymd(d);
+    $("fId").readOnly = false;
+  }
+
+  function edit(id) {
+    var e = data[id]; if (!e) return;
+    editing = id;
+    $("formTitle").textContent = "Editando " + id;
+    $("btnSave").textContent = "Salvar alterações";
+    $("fId").value = id; $("fId").readOnly = true;
+    $("fCli").value = e.cliente || ""; $("fVal").value = e.validade || "";
+    $("fAtivo").checked = !!e.ativo; $("fSrv").value = e.servidor || ""; $("fUser").value = e.usuario || "";
+    $("fPass").value = e.senha || ""; $("fUrl").value = e.url || "";
+    say($("formMsg"), "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renew(id, days) {
+    var e = data[id]; if (!e) return;
+    var base = (e.validade && e.validade >= todayStr()) ? new Date(e.validade + "T12:00:00") : new Date();
+    base.setDate(base.getDate() + days);
+    e.validade = ymd(base); persist(); render();
+  }
+
+  function del(id) {
+    if (!confirm("Excluir " + id + "?")) return;
+    delete data[id]; if (editing === id) clearForm(); persist(); render();
+  }
+
+  function save() {
+    var id = normId($("fId").value);
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,}$/.test(id)) { say($("formMsg"), "Informe o ID do aparelho (ex.: DNET-1A2B3C4D).", true); return; }
+    var val = $("fVal").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) { say($("formMsg"), "Escolha a data de validade.", true); return; }
+    if (!editing && data[id] && !confirm(id + " já existe. Substituir?")) return;
+    data[id] = {
+      ativo: $("fAtivo").checked, validade: val, cliente: $("fCli").value.trim(),
+      servidor: $("fSrv").value.trim(), usuario: $("fUser").value.trim(), senha: $("fPass").value.trim(), url: $("fUrl").value.trim()
+    };
+    persist(); render();
+    say($("formMsg"), (editing ? "Alterações salvas: " : "Adicionado: ") + id);
+    clearForm();
+  }
+
+  function copyText(text, el) {
+    function ok() { say(el, "Copiado! Agora cole no Gist."); }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, fallback); } else fallback();
+    function fallback() { var o = $("out"); o.focus(); o.select(); try { document.execCommand("copy") ? ok() : say(el, "Selecione o texto e copie (Ctrl+C).", true); } catch (e) { say(el, "Selecione o texto e copie (Ctrl+C).", true); } }
+  }
+
+  function importJson() {
+    var txt = $("imp").value.replace(/^\uFEFF/, "").trim();
+    if (!txt) { say($("impMsg"), "Cole o JSON primeiro.", true); return; }
+    var obj;
+    try { obj = JSON.parse(txt); } catch (e) { say($("impMsg"), "JSON inválido: " + e.message, true); return; }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) { say($("impMsg"), "O JSON precisa ser um objeto com um ID por chave.", true); return; }
+    var n = 0;
+    Object.keys(obj).forEach(function (k) {
+      var e = obj[k]; if (!e || typeof e !== "object") return;
+      var at = e.ativo; if (typeof at === "string") at = /^(true|sim|s|yes|y|1)$/i.test(at.trim());
+      data[normId(k)] = { ativo: !!at, validade: String(e.validade || ""), cliente: String(e.cliente || ""), servidor: String(e.servidor || ""),
+                          usuario: String(e.usuario || ""), senha: String(e.senha || ""), url: String(e.url || "") };
+      n++;
+    });
+    persist(); render(); say($("impMsg"), n + " entrada(s) importada(s).");
+    $("imp").value = "";
+  }
+
+  document.querySelectorAll("[data-days]").forEach(function (b) {
+    b.onclick = function () { var d = new Date(); d.setDate(d.getDate() + parseInt(b.getAttribute("data-days"), 10)); $("fVal").value = ymd(d); };
+  });
+  $("btnSave").onclick = save;
+  $("btnClear").onclick = function () { clearForm(); say($("formMsg"), ""); };
+  $("btnCopy").onclick = function () { copyText(buildJson(), $("outMsg")); };
+  $("btnDownload").onclick = function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buildJson() + "\n"], { type: "application/json" }));
+    a.download = "clientes.json"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    say($("outMsg"), "Arquivo clientes.json baixado.");
+  };
+  $("btnImport").onclick = importJson;
+  $("btnWipe").onclick = function () { if (confirm("Apagar todas as entradas deste navegador?")) { data = {}; persist(); clearForm(); render(); } };
+  $("fId").addEventListener("input", function () { this.value = this.value.toUpperCase(); });
+
+  load(); clearForm(); render();
+})();
+</script>
+</body>
+</html>
