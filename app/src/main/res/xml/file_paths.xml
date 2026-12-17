@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- APK da atualização baixado em cacheDir/updates/update.apk -->
     <cache-path name="updates" path="updates/" />
+    <!-- downloads do celular (Android/data/.../files/Movies) abertos em outro player -->
+    <external-files-path name="movies" path="Movies/" />
 </paths>

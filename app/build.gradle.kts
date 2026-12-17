@@ -11,8 +11,8 @@ android {
         applicationId = "br.com.streamhub"
         minSdk = 23
         targetSdk = 34
-        versionCode = 57
-        versionName = "6.4"
+        versionCode = 60
+        versionName = "6.7"
     }
 
     // chave fixa: cada APK novo instala por cima do anterior
@@ -66,4 +66,8 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.3.1")
     implementation("io.coil-kt:coil:2.6.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // transmitir para Chromecast / TV com Google Cast (versão celular)
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.mediarouter:mediarouter:1.7.0")
+    implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
 }

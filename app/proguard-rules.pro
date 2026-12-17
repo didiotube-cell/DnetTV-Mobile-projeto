@@ -39,3 +39,6 @@
 -keepclassmembers class br.com.streamhub.MobileActivity$Bridge {
     @android.webkit.JavascriptInterface <methods>;
 }
+
+# Google Cast: provedor de opcoes lido por nome (meta-data do AndroidManifest)
+-keep class br.com.streamhub.CastOptionsProvider { *; }
