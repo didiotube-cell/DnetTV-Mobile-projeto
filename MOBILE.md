@@ -23,3 +23,8 @@ NÃO alterados: MainActivity, PlayerActivity, DetailActivity, ChannelsActivity e
   Por isso o envio da TV (Cloud.kt) passou a usar `updateMask`: ele só mexe em data/updatedAt/email e nunca apaga o campo `mobile`.
 - Arquivos alterados: assets/mobile/index.html, MobileActivity.kt (passa a chave/ID do Firebase e avisa o HTML ao pausar/voltar), Cloud.kt (updateMask), app/build.gradle.kts (6.8 / 61).
 - As chaves continuam sendo as de Cloud.kt (FIREBASE_API_KEY / FIREBASE_PROJECT_ID). Regras do Firestore: as mesmas da TV (users/{uid}, só o dono lê e grava).
+
+
+## Animação de carregamento + nova aba Canais
+- Abertura do app e telas "Verificando licença" / "Carregando lista" agora mostram a logo Dnet TV animada (brilho pulsando, reflexo passando e barra de carregamento). Só mexe em assets/mobile/index.html.
+- Aba Canais refeita no modelo novo: player ao vivo no topo (AO VIVO, nome do canal, estrela de favorito, mudo e tela cheia), categorias com ícones à esquerda (Favoritos primeiro) e grade de canais em 2 colunas com programa atual, barra de progresso, % e "Próximo". Toque num canal para trocar no preview; toque de novo (ou no botão de tela cheia) para abrir em tela cheia.
