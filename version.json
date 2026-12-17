@@ -1,0 +1,6 @@
+{
+  "versionCode": 29,
+  "versionName": "3.6",
+  "apk_url": "https://github.com/didiotube-cell/StreamHubTV/releases/download/build-29/DnetTV-3.6-29.apk",
+  "notes": "Troca inteligente no player: quando o 1080p trava repetidamente, muda de servidor ou de modo de reprodução na mesma tela, com aviso, sem perder o ponto."
+}

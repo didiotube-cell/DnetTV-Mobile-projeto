@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Dnet TV</string>
+    <string name="sleep_service_label">Dnet TV - Modo Sono</string>
+    <string name="sleep_service_desc">Permite que o Dnet TV apague a tela (coloque a TV em repouso) quando o Modo Sono encerra. Ele não lê nem controla nada na tela.</string>
+</resources>
