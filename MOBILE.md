@@ -32,3 +32,13 @@ NÃO alterados: MainActivity, PlayerActivity, DetailActivity, ChannelsActivity e
 ## Correções: excluir perfil e sincronizar "Continuar assistindo"
 - Excluir perfil não funcionava porque o confirm() do navegador não abre no WebView do app; agora usa um diálogo próprio (e os avisos de formulário viram toast). O perfil da ativação ("Principal") não pode ser excluído, só editado.
 - O perfil da ativação (id lic) não entrava na sincronização, então o histórico, a Minha lista e as avaliações dele nunca iam para a conta. Agora vão, identificados pelo usuário/servidor da lista, e aparecem em qualquer aparelho com a mesma lista.
+
+
+## v7.0 – interface nova (Início, Novidades, Busca, Minha Lista)
+Visual refeito conforme a imagem de referência (preto com dourado, cartões com borda dourada, botões creme).
+- **Barra de baixo:** Início, Novidades, Busca, Minha Lista (Downloads agora fica dentro de Minha Lista e no ícone ⬇ do Início).
+- **Início:** logo + lupa + ⬇, chips Séries/Filmes/Canais, destaque grande com Assistir e Minha Lista, Continuar Assistindo (cartões com ▶ e barra vermelha), Top 10 com números grandes (ordenado pela nota da lista), fileiras por categoria. O cabeçalho fica sólido ao rolar.
+- **Novidades (nova):** chips Em breve / Mais assistidos / Próximas estreias com dados do TMDB (lançamentos no Brasil, em alta na semana, séries por estrear). Cartão de destaque com trailer (abre no YouTube), Lembrar-me (avisa ao abrir o app na data da estreia; sino da Minha Lista lista os lembretes), Compartilhar e fileira Sneak-peeks. Se o título existir na sua lista aparece "Assistir" no lugar de "Lembrar-me".
+- **Busca:** campo com microfone (reconhecimento de voz do Android, pt-BR), "Séries e Filmes Mais Buscados" (em alta no TMDB que existem na sua lista) e Categorias coloridas que filtram a lista.
+- **Minha Lista:** nome do perfil (toca para trocar), sino de lembretes, engrenagem (menu do perfil/conta), cartão de Downloads com quantidade, GB e barra, curtidos, Minha lista, Canais favoritos, Continuar de onde parou e Downloads rápidos.
+- Arquivos: assets/mobile/index.html, MobileActivity.kt (ponte `voice()` + retorno do microfone), app/build.gradle.kts (7.0 / 63). Aba Canais, conta na nuvem e carregamento com a logo ficaram como estavam.

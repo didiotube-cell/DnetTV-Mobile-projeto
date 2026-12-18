@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.view.View
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -28,6 +29,7 @@ import org.json.JSONObject
 private const val DL_UA = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36 VLC/3.0.20"
 
 class MobileActivity : Activity() {
+    private val REQ_VOICE = 4711
     private lateinit var web: WebView
 
     private fun js(code: String) { web.post { web.evaluateJavascript(code, null) } }
@@ -110,6 +112,22 @@ class MobileActivity : Activity() {
             } catch (_: Exception) { 0.5f }
         }
 
+        /** Microfone da Busca: abre o reconhecimento de voz do Android e devolve o texto para o HTML. */
+        @JavascriptInterface
+        fun voice() {
+            runOnUiThread {
+                try {
+                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+                        .putExtra(RecognizerIntent.EXTRA_PROMPT, "Diga o que você quer assistir")
+                    startActivityForResult(i, REQ_VOICE)
+                } catch (_: Exception) {
+                    js("window.dnVoiceErr&&dnVoiceErr()")
+                }
+            }
+        }
+
         /** "Fechar o app" da tela de bloqueio. */
         @JavascriptInterface
         fun exit() { runOnUiThread { finish() } }
@@ -186,6 +204,15 @@ class MobileActivity : Activity() {
     override fun onBackPressed() {
         // O HTML decide (fecha player/folha/detalhe...). Se não tinha o que fechar, sai do app.
         web.evaluateJavascript("window.dnBack?window.dnBack():false") { if (it != "true") finish() }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_VOICE && resultCode == RESULT_OK) {
+            val t = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: return
+            js("window.dnVoice&&dnVoice(" + JSONObject.quote(t) + ")")
+        }
     }
 
     override fun onPause() {
