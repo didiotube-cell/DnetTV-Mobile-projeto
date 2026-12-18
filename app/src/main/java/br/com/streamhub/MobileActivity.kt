@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.net.Uri
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
@@ -63,6 +65,10 @@ class MobileActivity : Activity() {
             }
         }
         web.loadUrl("file:///android_asset/mobile/index.html")
+        // Android 13+: pede permissão para mostrar o progresso dos downloads na barra de notificações
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            try { requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 4712) } catch (_: Exception) {}
+        }
     }
 
     private inner class Bridge {
@@ -158,24 +164,41 @@ class MobileActivity : Activity() {
             } catch (_: Exception) {}
         }
 
-        /** Baixa um arquivo (filme/episódio) para a pasta do app. Devolve o id do download ("" se falhar). */
+        /**
+         * Baixa um arquivo (filme/episódio) para a pasta do app. Devolve o id do download ("" se falhar).
+         * Usa o downloader rápido (várias conexões em paralelo, ver FastDl); se ele já falhou para este link,
+         * cai no DownloadManager do Android como antes.
+         */
         @JavascriptInterface
-        fun download(url: String, name: String): String = try {
-            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val req = DownloadManager.Request(Uri.parse(url))
-                .setTitle(name)
-                // muitos servidores IPTV recusam o "Android DownloadManager": apresenta-se como player comum
-                .addRequestHeader("User-Agent", DL_UA)
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(true)
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalFilesDir(this@MobileActivity, Environment.DIRECTORY_MOVIES, name)
-            dm.enqueue(req).toString()
-        } catch (_: Exception) { "" }
+        fun download(url: String, name: String): String {
+            if (!FastDl.hasFailed(url)) {
+                try {
+                    val id = FastDl.start(this@MobileActivity, url, name)
+                    try {
+                        androidx.core.content.ContextCompat.startForegroundService(
+                            this@MobileActivity, Intent(this@MobileActivity, DlService::class.java))
+                    } catch (_: Exception) {}
+                    return id
+                } catch (_: Exception) {}
+            }
+            return try {
+                val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                val req = DownloadManager.Request(Uri.parse(url))
+                    .setTitle(name)
+                    // muitos servidores IPTV recusam o "Android DownloadManager": apresenta-se como player comum
+                    .addRequestHeader("User-Agent", DL_UA)
+                    .setAllowedOverMetered(true)
+                    .setAllowedOverRoaming(true)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalFilesDir(this@MobileActivity, Environment.DIRECTORY_MOVIES, name)
+                dm.enqueue(req).toString()
+            } catch (_: Exception) { "" }
+        }
 
-        /** {"status":2|8|16,"done":bytes,"total":bytes,"path":"file://..."} (8 = concluído, 16 = falhou). */
+        /** {"status":1|2|8|16,"done":bytes,"total":bytes,"path":"file://..."} (8 = concluído, 16 = falhou). */
         @JavascriptInterface
         fun dlInfo(id: String): String {
+            if (id.startsWith("f")) return FastDl.info(this@MobileActivity, id)
             val o = JSONObject()
             try {
                 val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
@@ -194,6 +217,7 @@ class MobileActivity : Activity() {
 
         @JavascriptInterface
         fun dlRemove(id: String) {
+            if (id.startsWith("f")) { FastDl.remove(this@MobileActivity, id); return }
             try {
                 (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).remove(id.toLong())
             } catch (_: Exception) {}
